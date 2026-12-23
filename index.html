@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nani Ghar Family Secret Santa — Zero-Spoiler Gift Exchange</title>
+    <style>
+        /* =========================================================
+           DESIGN TOKENS & RESET (ZERO EXTERNAL DEPENDENCIES)
+           ========================================================= */
+        :root {
+            --pine-950: #081a13;
+            --pine-900: #0f291e;
+            --pine-800: #173d2d;
+            --pine-700: #21523e;
+            --cream-50: #fdfbf7;
+            --cream-100: #f7f1e6;
+            --cream-200: #ede3d2;
+            --crimson-600: #b91c1c;
+            --crimson-700: #991b1b;
+            --gold-400: #fbbf24;
+            --gold-500: #d97706;
+            --gold-600: #b45309;
+            --wa-green: #25d366;
+            --wa-green-dark: #1da851;
+            --emerald-700: #047857;
+            --emerald-50: #ecfdf5;
+            --emerald-200: #a7f3d0;
+            --amber-50: #fffbeb;
+            --amber-200: #fde68a;
+            --amber-800: #92400e;
+            --red-50: #fef2f2;
+            --red-200: #fecaca;
+            --red-800: #991b1b;
+            --text-dark: #0f291e;
+            --text-muted: #4b6358;
+            --radius-xl: 24px;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --radius-pill: 9999px;
+            --shadow-card: 0 20px 45px -12px rgba(0, 0, 0, 0.45);
+            --shadow-sm: 0 2px 8px rgba(8, 26, 19, 0.08);
+            --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            --font-serif: Georgia, "Times New Roman", Times, serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: radial-gradient(circle at top center, var(--pine-800) 0%, var(--pine-950) 75%);
+            color: var(--cream-50);
+            min-height: 100vh;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+
+        button, input, select, textarea {
+            font-family: inherit;
+        }
+
+        button {
+            cursor: pointer;
+            border: none;
+            background: none;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* =========================================================
+           CANVAS LAYERS (SNOWFALL & CONFETTI)
+           ========================================================= */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* =========================================================
+           LAYOUT & HEADER
+           ========================================================= */
+        .app-shell {
+            position: relative;
+            z-index: 10;
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 24px 16px 40px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .festive-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: var(--radius-pill);
+            background: rgba(23, 61, 45, 0.85);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            color: var(--gold-400);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .app-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 5vw, 3rem);
+            font-weight: 700;
+            color: var(--cream-50);
+            letter-spacing: -0.01em;
+            line-height: 1.15;
+        }
+
+        .app-subtitle {
+            color: rgba(237, 227, 210, 0.82);
+            font-size: 0.95rem;
+            max-width: 480px;
+            margin: 8px auto 0;
+        }
+
+        /* Top-level Tab Switcher */
+        .top-nav {
+            display: inline-flex;
+            gap: 6px;
+            margin-top: 22px;
+            padding: 6px;
+            border-radius: 18px;
+            background: rgba(8, 26, 19, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .top-nav-btn {
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--cream-200);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .top-nav-btn:hover {
+            color: #ffffff;
+        }
+
+        .top-nav-btn.active {
+            background: var(--crimson-600);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(185, 28, 28, 0.35);
+        }
+
+        /* =========================================================
+           CARDS & TYPOGRAPHY
+           ========================================================= */
+        .card {
+            background: var(--cream-50);
+            color: var(--text-dark);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(251, 191, 36, 0.28);
+            box-shadow: var(--shadow-card);
+            padding: 24px;
+            margin-bottom: 20px;
+            animation: fadeSlideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @media (min-width: 600px) {
+            .card {
+                padding: 32px;
+            }
+        }
+
+        .section-heading {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--pine-900);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .step-badge {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--crimson-600);
+            color: #ffffff;
+            font-family: var(--font-sans);
+            font-size: 0.78rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .muted-text {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+
+        .divider {
+            border: none;
+            border-top: 1px solid rgba(15, 41, 30, 0.1);
+            margin: 24px 0;
+        }
+
+        /* =========================================================
+           FORM CONTROLS
+           ========================================================= */
+        .form-grid-3 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 600px) {
+            .form-grid-3 {
+                grid-template-columns: 1.2fr 1fr 1fr;
+            }
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.74rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--pine-800);
+            margin-bottom: 6px;
+        }
+
+        .input-control, .select-control, .textarea-control {
+            width: 100%;
+            padding: 11px 14px;
+            border-radius: var(--radius-md);
+            border: 1.5px solid rgba(15, 41, 30, 0.16);
+            background: #ffffff;
+            color: var(--pine-950);
+            font-size: 0.92rem;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .input-control:focus, .select-control:focus, .textarea-control:focus {
+            outline: none;
+            border-color: var(--crimson-600);
+            box-shadow: 0 0 0 3px rgba(185, 28, 28, 0.15);
+        }
+
+        .input-row {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        /* =========================================================
+           BUTTONS
+           ========================================================= */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border-radius: var(--radius-md);
+            font-size: 0.92rem;
+            font-weight: 700;
+            transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+            text-decoration: none;
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 15px 22px;
+            border-radius: var(--radius-lg);
+            background: var(--crimson-600);
+            color: #ffffff;
+            font-size: 1rem;
+            box-shadow: 0 8px 20px rgba(185, 28, 28, 0.3);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--crimson-700);
+        }
+
+        .btn-primary:disabled {
+            background: rgba(15, 41, 30, 0.18);
+            color: rgba(15, 41, 30, 0.42);
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        .btn-dark {
+            background: var(--pine-900);
+            color: #ffffff;
+            flex-shrink: 0;
+        }
+
+        .btn-dark:hover {
+            background: var(--pine-800);
+        }
+
+        .btn-ghost {
+            background: rgba(15, 41, 30, 0.08);
+            color: var(--pine-900);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(15, 41, 30, 0.14);
+        }
+
+        .btn-outline-danger {
+            padding: 8px 14px;
+            font-size: 0.8rem;
+            border: 1.5px solid rgba(15, 41, 30, 0.16);
+            color: var(--pine-800);
+            background: #ffffff;
+        }
+
+        .btn-outline-danger:hover {
+            border-color: var(--red-200);
+            background: var(--red-50);
+            color: var(--crimson-700);
+        }
+
+        .btn-whatsapp {
+            background: var(--wa-green);
+            color: #ffffff;
+            padding: 10px 14px;
+            font-size: 0.84rem;
+            box-shadow: 0 4px 12px rgba(37, 211, 102, 0.28);
+        }
+
+        .btn-whatsapp:hover {
+            background: var(--wa-green-dark);
+        }
+
+        .btn-copy {
+            background: var(--cream-100);
+            color: var(--pine-900);
+            border: 1.5px solid rgba(15, 41, 30, 0.14);
+            padding: 10px 14px;
+            font-size: 0.84rem;
+        }
+
+        .btn-copy:hover {
+            background: var(--cream-200);
+        }
+
+        /* =========================================================
+           PARTICIPANTS & CHIPS
+           ========================================================= */
+        .section-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .count-pill {
+            padding: 4px 12px;
+            border-radius: var(--radius-pill);
+            background: rgba(15, 41, 30, 0.09);
+            color: var(--pine-900);
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .chips-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            min-height: 56px;
+            padding: 12px;
+            border-radius: var(--radius-lg);
+            background: var(--cream-100);
+            border: 1.5px dashed rgba(15, 41, 30, 0.2);
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px 6px 14px;
+            border-radius: var(--radius-pill);
+            background: #ffffff;
+            border: 1px solid rgba(15, 41, 30, 0.14);
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--pine-950);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chip-remove {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: rgba(15, 41, 30, 0.07);
+            color: var(--pine-800);
+            font-size: 0.72rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, color 0.15s;
+        }
+
+        .chip-remove:hover {
+            background: var(--crimson-600);
+            color: #ffffff;
+        }
+
+        .notice-box {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: var(--radius-md);
+            font-size: 0.82rem;
+            margin-top: 12px;
+        }
+
+        .notice-amber {
+            background: var(--amber-50);
+            border: 1px solid var(--amber-200);
+            color: var(--amber-800);
+        }
+
+        .notice-red {
+            background: var(--red-50);
+            border: 1px solid var(--red-200);
+            color: var(--red-800);
+            margin-bottom: 16px;
+        }
+
+        /* =========================================================
+           EXCLUSIONS ACCORDION
+           ========================================================= */
+        .accordion {
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(15, 41, 30, 0.12);
+            background: var(--cream-100);
+            overflow: hidden;
+            margin: 22px 0;
+        }
+
+        .accordion-trigger {
+            width: 100%;
+            padding: 14px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            text-align: left;
+            color: var(--pine-900);
+            transition: background 0.15s;
+        }
+
+        .accordion-trigger:hover {
+            background: rgba(237, 227, 210, 0.65);
+        }
+
+        .accordion-body {
+            padding: 14px 16px 16px;
+            border-top: 1px solid rgba(15, 41, 30, 0.1);
+        }
+
+        .excl-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 12px;
+        }
+
+        @media (min-width: 600px) {
+            .excl-grid {
+                grid-template-columns: 1fr auto 1fr auto;
+            }
+        }
+
+        .excl-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: #ffffff;
+            border: 1px solid rgba(15, 41, 30, 0.1);
+            font-size: 0.82rem;
+            margin-top: 6px;
+        }
+
+        .excl-chips-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .excl-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px 6px 12px;
+            border-radius: var(--radius-pill);
+            background: #ffffff;
+            border: 1px solid rgba(185, 28, 28, 0.25);
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--pine-950);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* =========================================================
+           POST-DRAW DASHBOARD & MODE SWITCHER
+           ========================================================= */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 10px;
+            border-radius: var(--radius-pill);
+            background: var(--emerald-50);
+            border: 1px solid var(--emerald-200);
+            color: var(--emerald-700);
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 8px;
+        }
+
+        .meta-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        .meta-pill {
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            background: rgba(15, 41, 30, 0.07);
+            color: var(--pine-900);
+        }
+
+        .meta-pill-gold {
+            background: rgba(251, 191, 36, 0.22);
+            color: var(--amber-800);
+        }
+
+        .meta-pill-red {
+            background: rgba(185, 28, 28, 0.1);
+            color: var(--crimson-700);
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        @media (min-width: 560px) {
+            .mode-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .mode-btn {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 14px;
+            border-radius: var(--radius-lg);
+            border: 2px solid rgba(15, 41, 30, 0.12);
+            background: #ffffff;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .mode-btn:hover {
+            border-color: rgba(15, 41, 30, 0.28);
+        }
+
+        .mode-btn.active {
+            border-color: var(--crimson-600);
+            background: rgba(185, 28, 28, 0.04);
+        }
+
+        /* =========================================================
+           MODE A: WHATSAPP & SECRET CODES LIST
+           ========================================================= */
+        .hosted-url-box {
+            padding: 14px;
+            border-radius: var(--radius-md);
+            background: var(--cream-100);
+            border: 1px solid rgba(15, 41, 30, 0.12);
+            margin-bottom: 18px;
+        }
+
+        .wa-row {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 14px 16px;
+            border-radius: var(--radius-lg);
+            background: #ffffff;
+            border: 1.5px solid rgba(15, 41, 30, 0.1);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: 12px;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .wa-row.is-sent {
+            border-color: var(--emerald-200);
+            background: #f7fdf9;
+        }
+
+        @media (min-width: 600px) {
+            .wa-row {
+                flex-direction: row;
+                align-items: center;
+                justify-content: space-between;
+            }
+        }
+
+        .wa-person-info {
+            min-width: 0;
+            flex: 1;
+        }
+
+        .wa-name-line {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 1rem;
+            color: var(--pine-950);
+        }
+
+        .sent-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: var(--radius-pill);
+            font-size: 0.72rem;
+            font-weight: 700;
+            border: 1px solid rgba(15, 41, 30, 0.15);
+            background: var(--cream-100);
+            color: var(--text-muted);
+            transition: all 0.15s;
+        }
+
+        .sent-toggle.sent {
+            background: var(--emerald-50);
+            border-color: var(--emerald-200);
+            color: var(--emerald-700);
+        }
+
+        .code-preview {
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 280px;
+        }
+
+        .wa-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .wa-actions .btn {
+            flex: 1;
+        }
+
+        @media (min-width: 600px) {
+            .wa-actions .btn {
+                flex: initial;
+            }
+        }
+
+        /* =========================================================
+           MODE B: PASS THE PHONE GRID
+           ========================================================= */
+        .phone-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 560px) {
+            .phone-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .phone-card {
+            min-height: 118px;
+            padding: 16px 12px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            transition: transform 0.18s ease, box-shadow 0.2s ease;
+        }
+
+        .phone-card.unrevealed {
+            background: linear-gradient(145deg, var(--pine-900), var(--pine-800));
+            color: var(--cream-50);
+            border: 1.5px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 8px 18px rgba(8, 26, 19, 0.25);
+        }
+
+        .phone-card.unrevealed:hover {
+            background: linear-gradient(145deg, var(--crimson-700), var(--crimson-600));
+            transform: translateY(-2px);
+        }
+
+        .phone-card.revealed {
+            background: rgba(15, 41, 30, 0.06);
+            color: var(--text-muted);
+            border: 1.5px solid rgba(15, 41, 30, 0.14);
+        }
+
+        /* =========================================================
+           REVEAL CARD (DARK FESTIVE)
+           ========================================================= */
+        .unwrapped-card {
+            background: linear-gradient(160deg, var(--pine-900) 0%, var(--pine-950) 100%);
+            color: var(--cream-50);
+            border: 2px solid rgba(251, 191, 36, 0.55);
+            border-radius: var(--radius-xl);
+            padding: 28px 20px;
+            text-align: center;
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        .recipient-box {
+            margin: 18px 0;
+            padding: 22px 16px;
+            border-radius: var(--radius-lg);
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+        }
+
+        .recipient-name {
+            font-family: var(--font-serif);
+            font-size: clamp(1.85rem, 6vw, 2.5rem);
+            font-weight: 700;
+            color: var(--gold-400);
+            word-break: break-word;
+        }
+
+        /* =========================================================
+           DIRECT LINK DISTRACTION-FREE UNWRAP VIEW
+           ========================================================= */
+        .direct-unwrap-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px 0;
+        }
+
+        .direct-unwrap-card {
+            width: 100%;
+            max-width: 460px;
+            text-align: center;
+        }
+
+        .gift-icon-circle {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 16px;
+            border-radius: 50%;
+            background: rgba(185, 28, 28, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.2rem;
+        }
+
+        .subtle-link-btn {
+            margin-top: 20px;
+            font-size: 0.82rem;
+            color: rgba(237, 227, 210, 0.72);
+            text-decoration: underline;
+            padding: 8px 12px;
+        }
+
+        .subtle-link-btn:hover {
+            color: #ffffff;
+        }
+
+        /* =========================================================
+           MODALS & TOAST
+           ========================================================= */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            background: rgba(8, 26, 19, 0.85);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-box {
+            background: var(--cream-50);
+            color: var(--text-dark);
+            border-radius: var(--radius-xl);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            max-width: 420px;
+            width: 100%;
+            padding: 28px 24px;
+            text-align: center;
+            box-shadow: var(--shadow-card);
+            animation: fadeSlideUp 0.28s ease;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translate(-50%, 16px);
+            z-index: 90;
+            background: var(--pine-950);
+            color: var(--cream-50);
+            border: 1px solid rgba(251, 191, 36, 0.45);
+            padding: 12px 20px;
+            border-radius: var(--radius-lg);
+            font-size: 0.88rem;
+            font-weight: 600;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s ease, transform 0.25s ease;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0);
+        }
+
+        .app-footer {
+            margin-top: auto;
+            padding-top: 24px;
+            text-align: center;
+            font-size: 0.76rem;
+            color: rgba(237, 227, 210, 0.52);
+        }
+
+        /* =========================================================
+           ANIMATIONS
+           ========================================================= */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.4); }
+            50% { box-shadow: 0 0 0 12px rgba(185, 28, 28, 0); }
+        }
+
+        .pulse-cta {
+            animation: pulseGlow 2.2s infinite;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Snowfall & Foreground Confetti Canvases -->
+    <canvas id="snow-canvas"></canvas>
+    <canvas id="confetti-canvas"></canvas>
+
+    <div class="app-shell">
+
+        <!-- =========================================================
+             DEDICATED DIRECT-LINK UNWRAP SCREEN (SHOWN FOR #code=...)
+             ========================================================= -->
+        <section id="view-direct-unwrap" class="direct-unwrap-wrapper hidden">
+            <div class="card direct-unwrap-card">
+                <!-- Step 1: Greeting before unwrap -->
+                <div id="direct-step-locked">
+                    <div class="gift-icon-circle">🎁</div>
+                    <div id="direct-event-label" style="font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold-600); margin-bottom:6px;">
+                        Nani Ghar Family Secret Santa
+                    </div>
+                    <h1 style="font-family:var(--font-serif); font-size:1.75rem; color:var(--pine-950); margin-bottom:8px;">
+                        Hi <span id="direct-giver-greeting" style="color:var(--crimson-600);"></span>!
+                    </h1>
+                    <p class="muted-text" style="font-size:0.92rem; margin-bottom:24px;">
+                        Your Secret Santa match is ready. Make sure no one else is peeking at your screen!
+                    </p>
+                    <button type="button" class="btn btn-primary pulse-cta" onclick="revealDirectUnwrap()">
+                        <span>Tap to Unwrap 🎁</span>
+                    </button>
+                </div>
+
+                <!-- Step 2: Revealed Match -->
+                <div id="direct-step-unwrapped" class="hidden">
+                    <div class="unwrapped-card">
+                        <div id="direct-res-event" style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold-400); margin-bottom:6px;">
+                            Nani Ghar Family Secret Santa
+                        </div>
+                        <p style="font-size:0.92rem; color:var(--cream-200);">
+                            Hi <strong id="direct-res-giver" style="color:#fff;"></strong>! You are the Secret Santa for:
+                        </p>
+                        <div class="recipient-box">
+                            <div id="direct-res-receiver" class="recipient-name">Name</div>
+                        </div>
+                        <div id="direct-res-meta" class="meta-pills" style="justify-content:center;"></div>
+                        <p style="font-size:0.76rem; color:rgba(237,227,210,0.65); margin-top:20px;">
+                            🤫 Shhh! Keep it a secret until the gift exchange!
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <button type="button" class="subtle-link-btn" onclick="exitDirectUnwrapToHome()">
+                Want to organize your own Family Secret Santa? Start a new draw →
+            </button>
+        </section>
+
+        <!-- =========================================================
+             MAIN ORGANIZER + MANUAL REVEAL SHELL
+             ========================================================= -->
+        <div id="main-app-shell">
+            <header class="app-header">
+                <div class="festive-pill">
+                    <span>🎄</span>
+                    <span>Zero-Spoiler Gift Exchange</span>
+                </div>
+                <h1 class="app-title">Nani Ghar Family Secret Santa</h1>
+                <p class="app-subtitle">
+                    Match your family privately with one-tap WhatsApp invites. Nobody—not even the organizer—sees who got whom.
+                </p>
+
+                <nav class="top-nav" aria-label="Main navigation">
+                    <button id="nav-organize" type="button" class="top-nav-btn active" onclick="switchTopTab('organize')">
+                        <span>🎁</span>
+                        <span>Organize Draw</span>
+                    </button>
+                    <button id="nav-reveal" type="button" class="top-nav-btn" onclick="switchTopTab('reveal')">
+                        <span>🔐</span>
+                        <span>Reveal with Code</span>
+                    </button>
+                </nav>
+            </header>
+
+            <!-- TAB 1: ORGANIZE DRAW -->
+            <main id="tab-organize">
+
+                <!-- VIEW A: SETUP SCREEN -->
+                <section id="view-setup" class="card">
+                    <!-- 1. Optional Event Details -->
+                    <h2 class="section-heading">
+                        <span class="step-badge">1</span>
+                        <span>Event Details <span class="muted-text" style="font-family:var(--font-sans); font-weight:400;">(Optional)</span></span>
+                    </h2>
+
+                    <div class="form-grid-3">
+                        <div>
+                            <label for="event-title" class="field-label">Event Title</label>
+                            <input type="text" id="event-title" class="input-control" value="Nani Ghar Family Secret Santa" placeholder="e.g. Nani Ghar Family Secret Santa">
+                        </div>
+                        <div>
+                            <label for="event-budget" class="field-label">Gift Budget</label>
+                            <input type="text" id="event-budget" class="input-control" placeholder="e.g. ₹1000 / $25">
+                        </div>
+                        <div>
+                            <label for="event-date" class="field-label">Exchange Date</label>
+                            <input type="date" id="event-date" class="input-control">
+                        </div>
+                    </div>
+
+                    <hr class="divider">
+
+                    <!-- 2. Family Members -->
+                    <div class="section-header-row">
+                        <h2 class="section-heading" style="margin-bottom:0;">
+                            <span class="step-badge">2</span>
+                            <span>Family &amp; Participants</span>
+                        </h2>
+                        <span id="participant-count-badge" class="count-pill">0 added</span>
+                    </div>
+                    <p class="muted-text" style="margin-bottom:10px;">
+                        Add names one by one, or paste a comma/newline-separated list of names all at once.
+                    </p>
+
+                    <div class="input-row">
+                        <input type="text" id="participant-input" class="input-control" placeholder="Enter a name (or paste multiple names)...">
+                        <button type="button" class="btn btn-dark" onclick="addParticipantsFromInput()">+ Add</button>
+                    </div>
+
+                    <div id="participants-list" class="chips-box"></div>
+
+                    <div id="min-participants-note" class="notice-box notice-amber">
+                        <span>💡</span>
+                        <span>Add at least <strong>3 participants</strong> to draw. With only 2 people, everyone automatically knows who their Secret Santa is!</span>
+                    </div>
+
+                    <!-- 3. Optional Exclusions -->
+                    <div class="accordion">
+                        <button type="button" class="accordion-trigger" onclick="toggleExclusions()">
+                            <div style="display:flex; align-items:center; gap:10px; flex:1; min-width:0;">
+                                <span style="font-size:1.15rem;">🚫</span>
+                                <div style="min-width:0;">
+                                    <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.9rem; font-weight:700;">
+                                        <span>Exclusions</span>
+                                        <span id="exclusions-count-badge" class="count-pill" style="background:rgba(185,28,28,0.12); color:var(--crimson-700);">2 active</span>
+                                    </div>
+                                    <div id="exclusions-summary" class="muted-text" style="font-size:0.78rem; margin-top:2px;">2 exclusions active: Papa ↔ Mummy, Mama ↔ Mami</div>
+                                </div>
+                            </div>
+                            <span id="exclusions-chevron" style="font-size:0.8rem; font-weight:700; transition:transform 0.2s; transform:rotate(180deg); margin-left:8px;">▼</span>
+                        </button>
+
+                        <div id="exclusions-body" class="accordion-body">
+                            <div class="excl-grid">
+                                <div>
+                                    <label for="excl-from" class="field-label">Person A</label>
+                                    <select id="excl-from" class="select-control"></select>
+                                </div>
+                                <div class="muted-text" style="text-align:center; padding-bottom:10px; font-weight:600;">cannot gift to</div>
+                                <div>
+                                    <label for="excl-to" class="field-label">Person B</label>
+                                    <select id="excl-to" class="select-control"></select>
+                                </div>
+                                <button type="button" class="btn btn-dark" style="padding:11px 14px; font-size:0.82rem;" onclick="addExclusion()">Add Rule</button>
+                            </div>
+
+                            <label style="display:inline-flex; align-items:center; gap:8px; font-size:0.82rem; color:var(--pine-800); cursor:pointer; margin-bottom:10px;">
+                                <input type="checkbox" id="excl-mutual" checked>
+                                <span>Mutual exclusion (neither can draw the other — great for couples)</span>
+                            </label>
+
+                            <div id="exclusions-list" class="excl-chips-wrap"></div>
+                        </div>
+                    </div>
+
+                    <!-- Error Banner -->
+                    <div id="setup-error" class="notice-box notice-red hidden">
+                        <span>⚠️</span>
+                        <span id="setup-error-text"></span>
+                    </div>
+
+                    <!-- Draw Button -->
+                    <button id="btn-generate-draw" type="button" class="btn btn-primary" disabled onclick="generateSecretSantaDraw()">
+                        <span>✨</span>
+                        <span>Draw Secret Santas (Spoiler-Free)</span>
+                    </button>
+                </section>
+
+                <!-- VIEW B: DISTRIBUTE MATCHES DASHBOARD -->
+                <section id="view-results" class="hidden">
+                    <div class="card">
+                        <div class="section-header-row" style="align-items:flex-start; padding-bottom:18px; border-bottom:1px solid rgba(15,41,30,0.1);">
+                            <div>
+                                <div class="status-badge"><span>✓</span> Draw Ready &amp; Locked</div>
+                                <h2 id="res-event-title" style="font-family:var(--font-serif); font-size:1.65rem; color:var(--pine-950);">Nani Ghar Family Secret Santa</h2>
+                                <div id="res-event-meta" class="meta-pills"></div>
+                            </div>
+                            <button type="button" class="btn btn-outline-danger" onclick="openResetConfirmModal()">
+                                🔄 Start New Draw
+                            </button>
+                        </div>
+
+                        <div style="margin-top:18px;">
+                            <div class="field-label">Choose How to Share Matches:</div>
+                            <div class="mode-grid">
+                                <button id="mode-btn-whatsapp" type="button" class="mode-btn active" onclick="switchDistributeMode('whatsapp')">
+                                    <span style="font-size:1.5rem;">💬</span>
+                                    <div>
+                                        <div style="font-weight:700; font-size:0.92rem; color:var(--pine-950);">WhatsApp &amp; Secret Codes</div>
+                                        <div class="muted-text" style="font-size:0.78rem; margin-top:2px;">One-tap WhatsApp invites with scrambled codes. Organizer never sees matches!</div>
+                                    </div>
+                                </button>
+                                <button id="mode-btn-phone" type="button" class="mode-btn" onclick="switchDistributeMode('phone')">
+                                    <span style="font-size:1.5rem;">📱</span>
+                                    <div>
+                                        <div style="font-weight:700; font-size:0.92rem; color:var(--pine-950);">Pass the Phone (In-Person)</div>
+                                        <div class="muted-text" style="font-size:0.78rem; margin-top:2px;">Hand your device around. Each person privately unlocks their card.</div>
+                                    </div>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MODE A: WHATSAPP & SECRET CODES (DEFAULT) -->
+                    <div id="mode-panel-whatsapp" class="card">
+                        <div class="section-header-row">
+                            <h3 class="section-heading" style="margin-bottom:0;">Send Private WhatsApp Invites</h3>
+                            <span id="sent-progress" class="count-pill">0 / 0 sent</span>
+                        </div>
+                        <p class="muted-text" style="margin-bottom:16px;">
+                            Tap <strong>Share on WhatsApp</strong> next to each person to open WhatsApp with their private message ready to send.
+                        </p>
+
+                        <!-- Optional Hosted URL box (only shown if opened locally / in sandboxed preview) -->
+                        <div id="hosted-url-container" class="hosted-url-box hidden">
+                            <label for="custom-hosted-url" class="field-label" style="margin-bottom:4px;">
+                                Optional: Hosted Site URL (for clickable unwrap links)
+                            </label>
+                            <p class="muted-text" style="font-size:0.76rem; margin-bottom:8px;">
+                                You're viewing a local/preview copy. Once hosted (e.g. Netlify Drop), paste your live URL here to include one-tap unwrap links—or leave blank to send just the secret code.
+                            </p>
+                            <input type="url" id="custom-hosted-url" class="input-control" placeholder="https://your-secret-santa.netlify.app" oninput="renderWhatsAppList()">
+                        </div>
+
+                        <div id="whatsapp-list"></div>
+                    </div>
+
+                    <!-- MODE B: PASS THE PHONE -->
+                    <div id="mode-panel-phone" class="card hidden">
+                        <div class="section-header-row">
+                            <h3 class="section-heading" style="margin-bottom:0;">Tap Your Name to Reveal</h3>
+                            <span id="revealed-progress" class="count-pill">0 / 0 revealed</span>
+                        </div>
+                        <p class="muted-text" style="margin-bottom:16px;">
+                            Hand the phone to each person. Make sure nobody else is peeking at the screen!
+                        </p>
+                        <div id="phone-cards-grid" class="phone-grid"></div>
+                    </div>
+                </section>
+            </main>
+
+            <!-- TAB 2: REVEAL WITH CODE -->
+            <main id="tab-reveal" class="hidden">
+                <section class="card" style="max-width:540px; margin:0 auto;">
+                    <div style="text-align:center; margin-bottom:20px;">
+                        <div class="gift-icon-circle">🎁</div>
+                        <h2 style="font-family:var(--font-serif); font-size:1.65rem; color:var(--pine-950);">Unwrap Your Secret Santa</h2>
+                        <p class="muted-text" style="margin-top:6px;">
+                            Received a Secret Code from your family organizer? Paste it below to privately see who you're gifting to.
+                        </p>
+                    </div>
+
+                    <div id="code-input-container">
+                        <label for="secret-code-input" class="field-label">Paste Your Secret Code</label>
+                        <textarea id="secret-code-input" rows="3" class="textarea-control" style="font-family:var(--font-mono); font-size:0.85rem; resize:none;" placeholder="e.g. SS1-eyJ0IjoiRmFtaWx5..."></textarea>
+
+                        <div id="code-error" class="notice-box notice-red hidden" style="margin-top:12px; margin-bottom:0;">
+                            <span>⚠️</span>
+                            <span>That doesn't look like a valid Secret Santa code. Please copy the entire code and try again.</span>
+                        </div>
+
+                        <button type="button" class="btn btn-primary" style="margin-top:16px;" onclick="unwrapSecretCode()">
+                            <span>✨</span>
+                            <span>Unwrap My Match</span>
+                        </button>
+                    </div>
+
+                    <div id="code-result-card" class="hidden" style="text-align:center;">
+                        <div class="unwrapped-card">
+                            <div id="decoded-event-title" style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold-400); margin-bottom:6px;">
+                                Family Secret Santa
+                            </div>
+                            <p style="font-size:0.92rem; color:var(--cream-200);">
+                                Hi <strong id="decoded-giver" style="color:#fff;"></strong>! You are the Secret Santa for:
+                            </p>
+                            <div class="recipient-box">
+                                <div id="decoded-receiver" class="recipient-name">Name</div>
+                            </div>
+                            <div id="decoded-meta" class="meta-pills" style="justify-content:center;"></div>
+                            <p style="font-size:0.76rem; color:rgba(237,227,210,0.65); margin-top:20px;">
+                                🤫 Shhh! Keep it a secret until the gift exchange!
+                            </p>
+                        </div>
+
+                        <button type="button" class="btn btn-ghost" style="margin-top:18px;" onclick="resetCodeReveal()">
+                            Hide &amp; Enter Another Code
+                        </button>
+                    </div>
+                </section>
+            </main>
+        </div>
+
+        <footer class="app-footer">
+            100% private — all matching happens locally in your browser. Zero external servers or tracking.
+        </footer>
+    </div>
+
+    <!-- =========================================================
+         MODAL: PASS THE PHONE PRIVACY SHIELD & REVEAL
+         ========================================================= -->
+    <div id="reveal-modal" class="modal-backdrop hidden">
+        <div class="modal-box">
+            <div id="modal-step-shield">
+                <div style="font-size:2.4rem; margin-bottom:10px;">👀</div>
+                <h3 style="font-family:var(--font-serif); font-size:1.5rem; margin-bottom:8px;">
+                    Hand the phone to <span id="modal-shield-name" style="color:var(--crimson-600);"></span>
+                </h3>
+                <div id="modal-reopen-warning" class="notice-box notice-amber hidden" style="margin-bottom:12px; text-align:left;">
+                    <span>ℹ️</span>
+                    <span>This card was already revealed earlier. Only continue if you forgot your match!</span>
+                </div>
+                <p class="muted-text" style="font-size:0.9rem; margin-bottom:22px;">
+                    Make sure <strong>no one else is looking at the screen</strong> before you unwrap your match!
+                </p>
+                <div style="display:flex; flex-direction:column; gap:10px;">
+                    <button type="button" class="btn btn-primary pulse-cta" onclick="confirmRevealMatch()">
+                        🎁 Reveal My Match
+                    </button>
+                    <button type="button" class="btn btn-ghost" onclick="closeRevealModal()">
+                        Cancel — Go Back
+                    </button>
+                </div>
+            </div>
+
+            <div id="modal-step-unveiled" class="hidden">
+                <div id="modal-event-title" style="font-size:0.74rem; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--gold-600); margin-bottom:6px;">
+                    Family Secret Santa
+                </div>
+                <p class="muted-text" style="font-size:0.92rem; margin-bottom:12px;">
+                    Hi <strong id="modal-giver-name" style="color:var(--pine-950);"></strong>! You are gifting to:
+                </p>
+                <div class="unwrapped-card" style="padding:20px 16px; margin-bottom:14px;">
+                    <div id="modal-receiver-name" class="recipient-name">Receiver</div>
+                </div>
+                <div id="modal-event-meta" class="meta-pills" style="justify-content:center; margin-bottom:20px;"></div>
+                <button type="button" class="btn btn-dark" style="width:100%; padding:14px;" onclick="dismissRevealedMatch()">
+                    🤫 Got It! Hide &amp; Lock Card
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- =========================================================
+         MODAL: CONFIRM START NEW DRAW
+         ========================================================= -->
+    <div id="reset-modal" class="modal-backdrop hidden">
+        <div class="modal-box" style="max-width:360px;">
+            <div style="font-size:2rem; margin-bottom:8px;">🔄</div>
+            <h3 style="font-family:var(--font-serif); font-size:1.35rem; margin-bottom:8px;">Start a New Draw?</h3>
+            <p class="muted-text" style="font-size:0.88rem; margin-bottom:22px;">
+                This will clear the current Secret Santa assignments so you can edit names and draw again.
+            </p>
+            <div style="display:flex; gap:10px;">
+                <button type="button" class="btn btn-ghost" style="flex:1;" onclick="closeResetConfirmModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" style="flex:1; padding:12px;" onclick="confirmResetDraw()">Yes, Reset</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" role="status" aria-live="polite">
+        <span id="toast-icon">✅</span>
+        <span id="toast-msg">Copied!</span>
+    </div>
+
+    <!-- =========================================================
+         APPLICATION LOGIC (PURE VANILLA JS)
+         ========================================================= -->
+    <script>
+        // ==========================================
+        // 1. STATE MANAGEMENT
+        // ==========================================
+        const DEFAULT_FAMILY_MEMBERS = [
+            'Nani', 'Mausi', 'Papa', 'Mummy', 'Mama', 'Mami',
+            'Golu', 'Sparsh', 'Avi', 'Mahika', 'Ishu', 'Raghav'
+        ];
+        const DEFAULT_EXCLUSIONS = [
+            { from: 'Papa', to: 'Mummy' },
+            { from: 'Mummy', to: 'Papa' },
+            { from: 'Mama', to: 'Mami' },
+            { from: 'Mami', to: 'Mama' }
+        ];
+        const STORAGE_KEY = 'nani_ghar_secret_santa_draw_v2';
+
+        const state = {
+            participants: [...DEFAULT_FAMILY_MEMBERS],
+            exclusions: [...DEFAULT_EXCLUSIONS], // { from, to }
+            assignments: {},                     // giver -> receiver (never rendered raw)
+            sentSet: new Set(),                  // givers marked Sent in WhatsApp mode
+            revealedSet: new Set(),              // givers revealed in Pass-the-Phone mode
+            eventDetails: {
+                title: 'Nani Ghar Family Secret Santa',
+                budget: '',
+                date: ''
+            },
+            activeModalGiver: null,
+            currentDistributeMode: 'whatsapp',   // default active tab after draw
+            directUnwrapData: null
+        };
+
+        function saveDrawState() {
+            try {
+                if (Object.keys(state.assignments).length === 0) {
+                    localStorage.removeItem(STORAGE_KEY);
+                    return;
+                }
+                const payload = {
+                    participants: state.participants,
+                    exclusions: state.exclusions,
+                    assignments: state.assignments,
+                    sentList: Array.from(state.sentSet),
+                    revealedList: Array.from(state.revealedSet),
+                    eventDetails: state.eventDetails
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch {
+                // Ignore storage errors in restricted environments
+            }
+        }
+
+        function loadDrawState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+                const saved = JSON.parse(raw);
+                if (!saved || !saved.assignments || Object.keys(saved.assignments).length === 0) return false;
+
+                state.participants = Array.isArray(saved.participants) ? saved.participants : [...DEFAULT_FAMILY_MEMBERS];
+                state.exclusions = Array.isArray(saved.exclusions) ? saved.exclusions : [];
+                state.assignments = saved.assignments;
+                state.sentSet = new Set(saved.sentList || []);
+                state.revealedSet = new Set(saved.revealedList || []);
+                state.eventDetails = saved.eventDetails || { title: 'Nani Ghar Family Secret Santa', budget: '', date: '' };
+                return true;
+            } catch {
+                return false;
+            }
+        }
+
+        const CIPHER_KEY = 'HoHoHo-SecretSanta-2026!';
+
+        const WHATSAPP_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.49 0 .16 5.33.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.86 11.86 0 0 0 5.73 1.46h.01c6.57 0 11.9-5.33 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.8h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.76.99 1-3.66-.24-.38a9.86 9.86 0 0 1-1.51-5.26c0-5.46 4.44-9.9 9.91-9.9 2.65 0 5.14 1.03 7.01 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.9-9.91 9.9zm5.43-7.42c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.2-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48 0 1.46 1.07 2.88 1.22 3.08.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>`;
+
+        // ==========================================
+        // 2. HELPERS & NAVIGATION
+        // ==========================================
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function formatDateNice(dateStr) {
+            if (!dateStr) return '';
+            try {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                return new Date(y, m - 1, d).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+            } catch {
+                return dateStr;
+            }
+        }
+
+        function isHostedHttp() {
+            return (window.location.protocol === 'http:' || window.location.protocol === 'https:') &&
+                   window.location.origin &&
+                   window.location.origin !== 'null' &&
+                   !window.location.href.includes('srcdoc');
+        }
+
+        function getBaseShareUrl() {
+            if (isHostedHttp()) {
+                return window.location.origin + window.location.pathname;
+            }
+            const customInput = document.getElementById('custom-hosted-url');
+            if (customInput) {
+                const val = customInput.value.trim();
+                if (val && /^https?:\/\//i.test(val)) {
+                    return val.split('#')[0];
+                }
+            }
+            return '';
+        }
+
+        function copyToClipboard(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                return ok;
+            } catch {
+                return false;
+            }
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = '✅') {
+            const el = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').textContent = icon;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function switchTopTab(tab) {
+            const orgTab = document.getElementById('tab-organize');
+            const revTab = document.getElementById('tab-reveal');
+            const navOrg = document.getElementById('nav-organize');
+            const navRev = document.getElementById('nav-reveal');
+
+            if (tab === 'organize') {
+                orgTab.classList.remove('hidden');
+                revTab.classList.add('hidden');
+                navOrg.classList.add('active');
+                navRev.classList.remove('active');
+            } else {
+                orgTab.classList.add('hidden');
+                revTab.classList.remove('hidden');
+                navRev.classList.add('active');
+                navOrg.classList.remove('active');
+            }
+        }
+
+        // ==========================================
+        // 3. PARTICIPANTS & EXCLUSIONS
+        // ==========================================
+        const participantInput = document.getElementById('participant-input');
+        participantInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                addParticipantsFromInput();
+            }
+        });
+
+        function addParticipantsFromInput() {
+            const raw = participantInput.value.trim();
+            if (!raw) return;
+
+            const names = raw.split(/[\n,;]+/).map(n => n.trim()).filter(Boolean);
+            let added = 0;
+            let dupes = 0;
+
+            names.forEach(name => {
+                if (!state.participants.some(p => p.toLowerCase() === name.toLowerCase())) {
+                    state.participants.push(name);
+                    added++;
+                } else {
+                    dupes++;
+                }
+            });
+
+            participantInput.value = '';
+            participantInput.focus();
+
+            if (dupes > 0 && added === 0) showToast('That name is already on the list!', 'ℹ️');
+            else if (added > 1) showToast(`Added ${added} participants!`, '🎄');
+
+            renderParticipants();
+            renderExclusionsUI();
+            hideSetupError();
+        }
+
+        function removeParticipant(name) {
+            state.participants = state.participants.filter(p => p !== name);
+            state.exclusions = state.exclusions.filter(ex => ex.from !== name && ex.to !== name);
+            renderParticipants();
+            renderExclusionsUI();
+            hideSetupError();
+        }
+
+        function renderParticipants() {
+            const container = document.getElementById('participants-list');
+            const badge = document.getElementById('participant-count-badge');
+            const minNote = document.getElementById('min-participants-note');
+            const drawBtn = document.getElementById('btn-generate-draw');
+
+            const count = state.participants.length;
+            badge.textContent = `${count} ${count === 1 ? 'person' : 'people'}`;
+
+            if (count === 0) {
+                container.innerHTML = `<span class="muted-text" style="font-style:italic; margin:auto;">No family members added yet...</span>`;
+            } else {
+                container.innerHTML = '';
+                state.participants.forEach(name => {
+                    const chip = document.createElement('div');
+                    chip.className = 'chip';
+                    chip.innerHTML = `<span>${escapeHtml(name)}</span><button type="button" class="chip-remove" aria-label="Remove ${escapeHtml(name)}">✕</button>`;
+                    chip.querySelector('button').onclick = () => removeParticipant(name);
+                    container.appendChild(chip);
+                });
+            }
+
+            minNote.classList.toggle('hidden', count >= 3);
+            drawBtn.disabled = count < 3;
+        }
+
+        function toggleExclusions() {
+            const body = document.getElementById('exclusions-body');
+            const chev = document.getElementById('exclusions-chevron');
+            body.classList.toggle('hidden');
+            chev.style.transform = body.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
+            if (!body.classList.contains('hidden')) renderExclusionsUI();
+        }
+
+        function renderExclusionsUI() {
+            const fromSel = document.getElementById('excl-from');
+            const toSel = document.getElementById('excl-to');
+            const listEl = document.getElementById('exclusions-list');
+            const badgeEl = document.getElementById('exclusions-count-badge');
+            const summaryEl = document.getElementById('exclusions-summary');
+
+            const prevFrom = fromSel.value;
+            const prevTo = toSel.value;
+
+            const opts = state.participants.length === 0
+                ? '<option value="">Add names first</option>'
+                : state.participants.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+
+            fromSel.innerHTML = opts;
+            toSel.innerHTML = opts;
+
+            if (state.participants.includes(prevFrom)) fromSel.value = prevFrom;
+            if (state.participants.includes(prevTo)) toSel.value = prevTo;
+            else if (state.participants.length > 1) toSel.selectedIndex = 1;
+
+            // Group mutual pairs (A->B and B->A) into single display items
+            const displayItems = [];
+            const seenPairs = new Set();
+
+            state.exclusions.forEach(ex => {
+                const pairKey = [ex.from, ex.to].sort().join(':::');
+                const reverseExists = state.exclusions.some(r => r.from === ex.to && r.to === ex.from);
+
+                if (reverseExists) {
+                    if (!seenPairs.has(pairKey)) {
+                        seenPairs.add(pairKey);
+                        displayItems.push({ from: ex.from, to: ex.to, mutual: true });
+                    }
+                } else {
+                    displayItems.push({ from: ex.from, to: ex.to, mutual: false });
+                }
+            });
+
+            // Update badge and summary text
+            const count = displayItems.length;
+            if (count === 0) {
+                badgeEl.textContent = '0 active';
+                summaryEl.textContent = 'Prevent couples, spouses, or specific pairs from drawing each other';
+                listEl.innerHTML = `<p class="muted-text" style="font-style:italic; font-size:0.78rem;">No exclusions set. Everyone can draw anyone else.</p>`;
+            } else {
+                badgeEl.textContent = `${count} active`;
+                const summaryNames = displayItems.map(item =>
+                    item.mutual ? `${item.from} ↔ ${item.to}` : `${item.from} ↛ ${item.to}`
+                ).join(', ');
+                summaryEl.textContent = `${count} ${count === 1 ? 'exclusion' : 'exclusions'} active: ${summaryNames}`;
+
+                listEl.innerHTML = '';
+                displayItems.forEach(item => {
+                    const chip = document.createElement('div');
+                    chip.className = 'excl-chip';
+                    const symbol = item.mutual ? '↔' : '↛';
+                    chip.innerHTML = `
+                        <span>${escapeHtml(item.from)} <strong style="color:var(--crimson-600);">${symbol}</strong> ${escapeHtml(item.to)}</span>
+                        <button type="button" class="chip-remove" aria-label="Remove exclusion">✕</button>
+                    `;
+                    chip.querySelector('button').onclick = () => {
+                        if (item.mutual) {
+                            state.exclusions = state.exclusions.filter(
+                                ex => !((ex.from === item.from && ex.to === item.to) || (ex.from === item.to && ex.to === item.from))
+                            );
+                        } else {
+                            state.exclusions = state.exclusions.filter(
+                                ex => !(ex.from === item.from && ex.to === item.to)
+                            );
+                        }
+                        renderExclusionsUI();
+                        hideSetupError();
+                    };
+                    listEl.appendChild(chip);
+                });
+            }
+        }
+
+        function addExclusion() {
+            const from = document.getElementById('excl-from').value;
+            const to = document.getElementById('excl-to').value;
+            const mutual = document.getElementById('excl-mutual').checked;
+
+            if (!from || !to) return;
+            if (from === to) {
+                showToast('People already cannot draw themselves!', 'ℹ️');
+                return;
+            }
+
+            const pushRule = (a, b) => {
+                if (!state.exclusions.some(ex => ex.from === a && ex.to === b)) {
+                    state.exclusions.push({ from: a, to: b });
+                }
+            };
+            pushRule(from, to);
+            if (mutual) pushRule(to, from);
+
+            renderExclusionsUI();
+            hideSetupError();
+        }
+
+        function showSetupError(msg) {
+            document.getElementById('setup-error-text').textContent = msg;
+            document.getElementById('setup-error').classList.remove('hidden');
+        }
+
+        function hideSetupError() {
+            document.getElementById('setup-error').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 4. RANDOMIZED BACKTRACKING MATCHER
+        // ==========================================
+        function shuffle(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function solveSecretSanta(people, exclusions) {
+            const n = people.length;
+            const forbidden = new Set(exclusions.map(ex => `${ex.from}:::${ex.to}`));
+            const givers = shuffle(people);
+            const allowed = {};
+
+            for (const g of givers) {
+                const candidates = people.filter(r => r !== g && !forbidden.has(`${g}:::${r}`));
+                if (candidates.length === 0) return null;
+                allowed[g] = shuffle(candidates);
+            }
+
+            // Minimum Remaining Values heuristic for fast solving
+            givers.sort((a, b) => allowed[a].length - allowed[b].length);
+
+            const used = new Set();
+            const assignment = {};
+            let steps = 0;
+
+            function backtrack(idx) {
+                if (steps++ > 50000) return false;
+                if (idx === n) return true;
+                const giver = givers[idx];
+                for (const receiver of allowed[giver]) {
+                    if (!used.has(receiver)) {
+                        used.add(receiver);
+                        assignment[giver] = receiver;
+                        if (backtrack(idx + 1)) return true;
+                        delete assignment[giver];
+                        used.delete(receiver);
+                    }
+                }
+                return false;
+            }
+
+            return backtrack(0) ? assignment : null;
+        }
+
+        function generateSecretSantaDraw() {
+            hideSetupError();
+            if (state.participants.length < 3) {
+                showSetupError('Please add at least 3 participants.');
+                return;
+            }
+
+            const result = solveSecretSanta(state.participants, state.exclusions);
+            if (!result) {
+                showSetupError('No valid Secret Santa matching is possible with these exclusions. Try removing one or two exclusion rules.');
+                return;
+            }
+
+            state.eventDetails = {
+                title: document.getElementById('event-title').value.trim() || 'Nani Ghar Family Secret Santa',
+                budget: document.getElementById('event-budget').value.trim(),
+                date: document.getElementById('event-date').value.trim()
+            };
+            state.assignments = result;
+            state.sentSet = new Set();
+            state.revealedSet = new Set();
+            state.currentDistributeMode = 'whatsapp';
+            saveDrawState();
+
+            document.getElementById('view-setup').classList.add('hidden');
+            document.getElementById('view-results').classList.remove('hidden');
+
+            renderResultsDashboard();
+            showToast('Secret Santa draw complete! Zero spoilers.', '🎉');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ==========================================
+        // 5. XOR + URL-SAFE BASE64 SECRET CODES
+        // ==========================================
+        function xorCipher(str, key) {
+            let out = '';
+            for (let i = 0; i < str.length; i++) {
+                out += String.fromCharCode(str.charCodeAt(i) ^ key.charCodeAt(i % key.length));
+            }
+            return out;
+        }
+
+        function encodeSecretCode(payload) {
+            const utf8 = encodeURIComponent(JSON.stringify(payload));
+            const xored = xorCipher(utf8, CIPHER_KEY);
+            const b64 = btoa(xored).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            return 'SS1-' + b64;
+        }
+
+        function decodeSecretCode(codeStr) {
+            try {
+                const cleaned = codeStr.trim();
+                if (!cleaned.startsWith('SS1-')) return null;
+                let b64 = cleaned.slice(4).replace(/-/g, '+').replace(/_/g, '/');
+                while (b64.length % 4) b64 += '=';
+                const utf8 = xorCipher(atob(b64), CIPHER_KEY);
+                const data = JSON.parse(decodeURIComponent(utf8));
+                if (!data || !data.g || !data.r) return null;
+                return data;
+            } catch {
+                return null;
+            }
+        }
+
+        // ==========================================
+        // 6. DISTRIBUTE MATCHES DASHBOARD
+        // ==========================================
+        function renderResultsDashboard() {
+            document.getElementById('res-event-title').textContent = state.eventDetails.title;
+
+            let metaHtml = `<span class="meta-pill">👥 ${state.participants.length} Participants</span>`;
+            if (state.eventDetails.budget) {
+                metaHtml += `<span class="meta-pill meta-pill-gold">💰 Budget: ${escapeHtml(state.eventDetails.budget)}</span>`;
+            }
+            if (state.eventDetails.date) {
+                metaHtml += `<span class="meta-pill meta-pill-red">📅 ${escapeHtml(formatDateNice(state.eventDetails.date))}</span>`;
+            }
+            document.getElementById('res-event-meta').innerHTML = metaHtml;
+
+            // Show optional hosted URL input only when not running on a live http/https host
+            document.getElementById('hosted-url-container').classList.toggle('hidden', isHostedHttp());
+
+            renderWhatsAppList();
+            renderPassThePhoneCards();
+            switchDistributeMode(state.currentDistributeMode);
+        }
+
+        function switchDistributeMode(mode) {
+            state.currentDistributeMode = mode;
+            const waBtn = document.getElementById('mode-btn-whatsapp');
+            const phoneBtn = document.getElementById('mode-btn-phone');
+            const waPanel = document.getElementById('mode-panel-whatsapp');
+            const phonePanel = document.getElementById('mode-panel-phone');
+
+            if (mode === 'whatsapp') {
+                waBtn.classList.add('active');
+                phoneBtn.classList.remove('active');
+                waPanel.classList.remove('hidden');
+                phonePanel.classList.add('hidden');
+            } else {
+                phoneBtn.classList.add('active');
+                waBtn.classList.remove('active');
+                phonePanel.classList.remove('hidden');
+                waPanel.classList.add('hidden');
+            }
+        }
+
+        function buildInviteMessage(giver, code) {
+            const baseUrl = getBaseShareUrl();
+            let detailsLine = '';
+            if (state.eventDetails.budget || state.eventDetails.date) {
+                const parts = [];
+                if (state.eventDetails.budget) parts.push(`Budget: ${state.eventDetails.budget}`);
+                if (state.eventDetails.date) parts.push(`Date: ${formatDateNice(state.eventDetails.date)}`);
+                detailsLine = `\n(${parts.join(' • ')})\n`;
+            }
+
+            if (baseUrl) {
+                const directLink = `${baseUrl}#code=${encodeURIComponent(code)}`;
+                return `🎄 Hi ${giver}! You're invited to ${state.eventDetails.title}!${detailsLine}\nTap your private link to unwrap who you're gifting to:\n${directLink}\n\n(Or paste this Secret Code in the app: ${code}) 🎁`;
+            }
+
+            return `🎄 Hi ${giver}! You're invited to ${state.eventDetails.title}!${detailsLine}\nYour Secret Santa Code is:\n${code}\n\nPaste this code into the "Reveal with Code" tab to privately see who you're gifting to! 🎁`;
+        }
+
+        function renderWhatsAppList() {
+            const list = document.getElementById('whatsapp-list');
+            const progress = document.getElementById('sent-progress');
+            progress.textContent = `${state.sentSet.size} / ${state.participants.length} sent`;
+
+            list.innerHTML = '';
+            state.participants.forEach(giver => {
+                const receiver = state.assignments[giver];
+                const code = encodeSecretCode({
+                    t: state.eventDetails.title,
+                    g: giver,
+                    r: receiver,
+                    b: state.eventDetails.budget,
+                    d: state.eventDetails.date
+                });
+
+                const message = buildInviteMessage(giver, code);
+                const waUrl = `https://wa.me/?text=${encodeURIComponent(message)}`;
+                const isSent = state.sentSet.has(giver);
+
+                const row = document.createElement('div');
+                row.className = `wa-row ${isSent ? 'is-sent' : ''}`;
+                row.innerHTML = `
+                    <div class="wa-person-info">
+                        <div class="wa-name-line">
+                            <span>🎅 ${escapeHtml(giver)}</span>
+                            <button type="button" class="sent-toggle ${isSent ? 'sent' : ''}" title="Toggle sent status">
+                                ${isSent ? 'Sent ✓' : 'Mark Sent'}
+                            </button>
+                        </div>
+                        <div class="code-preview">${escapeHtml(code)}</div>
+                    </div>
+                    <div class="wa-actions">
+                        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">
+                            ${WHATSAPP_SVG}
+                            <span>Share on WhatsApp</span>
+                        </a>
+                        <button type="button" class="btn btn-copy">
+                            <span>📋</span>
+                            <span>Copy Message</span>
+                        </button>
+                    </div>
+                `;
+
+                // Toggle sent badge manually
+                row.querySelector('.sent-toggle').onclick = () => {
+                    if (state.sentSet.has(giver)) state.sentSet.delete(giver);
+                    else state.sentSet.add(giver);
+                    saveDrawState();
+                    renderWhatsAppList();
+                };
+
+                // Mark sent automatically when clicking Share on WhatsApp
+                row.querySelector('.btn-whatsapp').onclick = () => {
+                    state.sentSet.add(giver);
+                    saveDrawState();
+                    setTimeout(renderWhatsAppList, 150);
+                };
+
+                // Copy message + mark sent
+                const copyBtn = row.querySelector('.btn-copy');
+                copyBtn.onclick = () => {
+                    copyToClipboard(message);
+                    state.sentSet.add(giver);
+                    saveDrawState();
+                    copyBtn.innerHTML = `<span>✅</span><span>Copied!</span>`;
+                    showToast(`Copied invite for ${giver}!`, '📋');
+                    setTimeout(renderWhatsAppList, 900);
+                };
+
+                list.appendChild(row);
+            });
+        }
+
+        // ==========================================
+        // 7. PASS THE PHONE MODE & MODAL
+        // ==========================================
+        function renderPassThePhoneCards() {
+            const grid = document.getElementById('phone-cards-grid');
+            const progress = document.getElementById('revealed-progress');
+            progress.textContent = `${state.revealedSet.size} / ${state.participants.length} revealed`;
+
+            grid.innerHTML = '';
+            state.participants.forEach(name => {
+                const isRevealed = state.revealedSet.has(name);
+                const card = document.createElement('button');
+                card.type = 'button';
+                card.className = `phone-card ${isRevealed ? 'revealed' : 'unrevealed'}`;
+                card.innerHTML = isRevealed
+                    ? `<span style="font-size:1.3rem; margin-bottom:4px;">✅</span>
+                       <span style="font-weight:700; font-size:0.95rem;">${escapeHtml(name)}</span>
+                       <span style="margin-top:6px; font-size:0.72rem; font-weight:700; color:var(--emerald-700); background:var(--emerald-50); padding:2px 8px; border-radius:99px;">Revealed ✓</span>`
+                    : `<span style="font-size:1.6rem; margin-bottom:6px;">🎁</span>
+                       <span style="font-weight:700; font-size:0.95rem;">${escapeHtml(name)}</span>
+                       <span style="margin-top:4px; font-size:0.74rem; color:var(--gold-400);">Tap to Unwrap</span>`;
+
+                card.onclick = () => openRevealModal(name);
+                grid.appendChild(card);
+            });
+        }
+
+        function openRevealModal(giverName) {
+            state.activeModalGiver = giverName;
+            document.getElementById('modal-shield-name').textContent = giverName;
+            document.getElementById('modal-reopen-warning').classList.toggle('hidden', !state.revealedSet.has(giverName));
+            document.getElementById('modal-step-shield').classList.remove('hidden');
+            document.getElementById('modal-step-unveiled').classList.add('hidden');
+            document.getElementById('reveal-modal').classList.remove('hidden');
+        }
+
+        function confirmRevealMatch() {
+            const giver = state.activeModalGiver;
+            if (!giver) return;
+            const receiver = state.assignments[giver];
+
+            document.getElementById('modal-event-title').textContent = state.eventDetails.title;
+            document.getElementById('modal-giver-name').textContent = giver;
+            document.getElementById('modal-receiver-name').textContent = receiver;
+
+            let metaHtml = '';
+            if (state.eventDetails.budget) metaHtml += `<span class="meta-pill meta-pill-gold">💰 Budget: ${escapeHtml(state.eventDetails.budget)}</span>`;
+            if (state.eventDetails.date) metaHtml += `<span class="meta-pill meta-pill-red">📅 ${escapeHtml(formatDateNice(state.eventDetails.date))}</span>`;
+            document.getElementById('modal-event-meta').innerHTML = metaHtml;
+
+            document.getElementById('modal-step-shield').classList.add('hidden');
+            document.getElementById('modal-step-unveiled').classList.remove('hidden');
+            triggerConfetti();
+        }
+
+        function dismissRevealedMatch() {
+            if (state.activeModalGiver) {
+                state.revealedSet.add(state.activeModalGiver);
+                saveDrawState();
+                renderPassThePhoneCards();
+            }
+            closeRevealModal();
+        }
+
+        function closeRevealModal() {
+            state.activeModalGiver = null;
+            document.getElementById('reveal-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 8. RESET DRAW MODAL
+        // ==========================================
+        function openResetConfirmModal() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetConfirmModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function confirmResetDraw() {
+            state.assignments = {};
+            state.sentSet = new Set();
+            state.revealedSet = new Set();
+            saveDrawState();
+            closeResetConfirmModal();
+            document.getElementById('view-results').classList.add('hidden');
+            document.getElementById('view-setup').classList.remove('hidden');
+            renderParticipants();
+            renderExclusionsUI();
+            showToast('Ready for a new draw!', '🎄');
+        }
+
+        // ==========================================
+        // 9. MANUAL CODE REVEAL & DIRECT LINK UNWRAP
+        // ==========================================
+        function unwrapSecretCode() {
+            const input = document.getElementById('secret-code-input').value.trim();
+            const errEl = document.getElementById('code-error');
+            errEl.classList.add('hidden');
+
+            const data = decodeSecretCode(input);
+            if (!data) {
+                errEl.classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('decoded-event-title').textContent = data.t || 'Family Secret Santa';
+            document.getElementById('decoded-giver').textContent = data.g;
+            document.getElementById('decoded-receiver').textContent = data.r;
+
+            let metaHtml = '';
+            if (data.b) metaHtml += `<span class="meta-pill" style="background:rgba(255,255,255,0.12); color:#fff;">💰 Budget: ${escapeHtml(data.b)}</span>`;
+            if (data.d) metaHtml += `<span class="meta-pill" style="background:rgba(255,255,255,0.12); color:#fff;">📅 ${escapeHtml(formatDateNice(data.d))}</span>`;
+            document.getElementById('decoded-meta').innerHTML = metaHtml;
+
+            document.getElementById('code-input-container').classList.add('hidden');
+            document.getElementById('code-result-card').classList.remove('hidden');
+            triggerConfetti();
+        }
+
+        function resetCodeReveal() {
+            document.getElementById('secret-code-input').value = '';
+            document.getElementById('code-error').classList.add('hidden');
+            document.getElementById('code-result-card').classList.add('hidden');
+            document.getElementById('code-input-container').classList.remove('hidden');
+        }
+
+        function showDirectUnwrapScreen(data) {
+            state.directUnwrapData = data;
+            document.getElementById('main-app-shell').classList.add('hidden');
+            document.getElementById('view-direct-unwrap').classList.remove('hidden');
+
+            document.getElementById('direct-event-label').textContent = data.t || 'Family Secret Santa';
+            document.getElementById('direct-giver-greeting').textContent = data.g;
+            document.getElementById('direct-step-locked').classList.remove('hidden');
+            document.getElementById('direct-step-unwrapped').classList.add('hidden');
+        }
+
+        function revealDirectUnwrap() {
+            const data = state.directUnwrapData;
+            if (!data) return;
+
+            document.getElementById('direct-res-event').textContent = data.t || 'Family Secret Santa';
+            document.getElementById('direct-res-giver').textContent = data.g;
+            document.getElementById('direct-res-receiver').textContent = data.r;
+
+            let metaHtml = '';
+            if (data.b) metaHtml += `<span class="meta-pill" style="background:rgba(255,255,255,0.12); color:#fff;">💰 Budget: ${escapeHtml(data.b)}</span>`;
+            if (data.d) metaHtml += `<span class="meta-pill" style="background:rgba(255,255,255,0.12); color:#fff;">📅 ${escapeHtml(formatDateNice(data.d))}</span>`;
+            document.getElementById('direct-res-meta').innerHTML = metaHtml;
+
+            document.getElementById('direct-step-locked').classList.add('hidden');
+            document.getElementById('direct-step-unwrapped').classList.remove('hidden');
+            triggerConfetti();
+        }
+
+        function exitDirectUnwrapToHome() {
+            if (window.history && window.history.replaceState) {
+                window.history.replaceState(null, '', window.location.pathname + window.location.search);
+            } else {
+                window.location.hash = '';
+            }
+            document.getElementById('view-direct-unwrap').classList.add('hidden');
+            document.getElementById('main-app-shell').classList.remove('hidden');
+            switchTopTab('organize');
+        }
+
+        // ==========================================
+        // 10. SNOWFALL & CONFETTI CANVASES
+        // ==========================================
+        function initSnowfall() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            const flakes = [];
+
+            function resize() {
+                w = canvas.width = window.innerWidth;
+                h = canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+
+            for (let i = 0; i < 48; i++) {
+                flakes.push({
+                    x: Math.random() * w,
+                    y: Math.random() * h,
+                    r: Math.random() * 2.4 + 1,
+                    vy: Math.random() * 0.65 + 0.25,
+                    vx: Math.random() * 0.4 - 0.2,
+                    a: Math.random() * 0.45 + 0.2
+                });
+            }
+
+            function loop() {
+                ctx.clearRect(0, 0, w, h);
+                for (const f of flakes) {
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(253, 251, 247, ${f.a})`;
+                    ctx.fill();
+                    f.y += f.vy;
+                    f.x += f.vx;
+                    if (f.y > h + 4) { f.y = -4; f.x = Math.random() * w; }
+                    if (f.x > w + 4) f.x = -4;
+                    if (f.x < -4) f.x = w + 4;
+                }
+                requestAnimationFrame(loop);
+            }
+            loop();
+        }
+
+        let confettiParticles = [];
+        let confettiRunning = false;
+
+        function triggerConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#fbbf24', '#b91c1c', '#25d366', '#fdfbf7', '#f59e0b'];
+            for (let i = 0; i < 85; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = Math.random() * 8 + 4;
+                confettiParticles.push({
+                    x: canvas.width / 2,
+                    y: canvas.height / 2.2,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 4,
+                    size: Math.random() * 7 + 4,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rot: Math.random() * 360,
+                    vrot: Math.random() * 10 - 5,
+                    life: 1.0
+                });
+            }
+
+            if (!confettiRunning) {
+                confettiRunning = true;
+                requestAnimationFrame(animateConfetti);
+            }
+        }
+
+        function animateConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            confettiParticles = confettiParticles.filter(p => p.life > 0.02);
+            for (const p of confettiParticles) {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.25;
+                p.vx *= 0.98;
+                p.rot += p.vrot;
+                p.life -= 0.014;
+
+                ctx.save();
+                ctx.translate(p.x, p.y);
+                ctx.rotate((p.rot * Math.PI) / 180);
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                ctx.restore();
+            }
+
+            if (confettiParticles.length > 0) {
+                requestAnimationFrame(animateConfetti);
+            } else {
+                confettiRunning = false;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+            }
+        }
+
+        // ==========================================
+        // 11. INITIALIZATION ON WINDOW LOAD
+        // ==========================================
+        window.onload = function () {
+            initSnowfall();
+
+            const hash = window.location.hash;
+            if (hash && hash.startsWith('#code=')) {
+                const rawCode = decodeURIComponent(hash.slice(6));
+                const data = decodeSecretCode(rawCode);
+                if (data) {
+                    showDirectUnwrapScreen(data);
+                    return;
+                }
+            }
+
+            if (loadDrawState()) {
+                document.getElementById('event-title').value = state.eventDetails.title;
+                document.getElementById('event-budget').value = state.eventDetails.budget || '';
+                document.getElementById('event-date').value = state.eventDetails.date || '';
+                document.getElementById('view-setup').classList.add('hidden');
+                document.getElementById('view-results').classList.remove('hidden');
+                renderResultsDashboard();
+            } else {
+                renderParticipants();
+                renderExclusionsUI();
+            }
+        };
+    </script>
+</body>
+</html>
